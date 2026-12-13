@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>傾向セルフチェック ― グレーメーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #eef0f2;
+    --panel: #ffffff;
+    --ink: #2b2e33;
+    --sub: #6b7178;
+    --line: #d7dbe0;
+    --accent: #5b6f8c;
+    --accent-soft: #dfe6ee;
+    --white: #ffffff;
+    --black: #23262b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    line-height:1.7;
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  header{
+    margin-bottom:32px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.18em;
+    color:var(--sub);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Zen Old Mincho', serif;
+    font-weight:700;
+    font-size:clamp(26px, 6vw, 34px);
+    margin:0 0 14px;
+    letter-spacing:.02em;
+  }
+  .lede{
+    color:var(--sub);
+    font-size:14.5px;
+    margin:0;
+  }
+  .notice{
+    margin-top:20px;
+    padding:16px 18px;
+    background:var(--accent-soft);
+    border-radius:4px;
+    font-size:13.5px;
+    color:#3b4657;
+  }
+  .notice strong{color:var(--accent);}
+
+  /* gray gauge */
+  .gauge-strip{
+    height:10px;
+    border-radius:6px;
+    margin:26px 0 6px;
+    background:linear-gradient(90deg, var(--white) 0%, #9a9fa6 50%, var(--black) 100%);
+    border:1px solid var(--line);
+  }
+  .gauge-labels{
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    color:var(--sub);
+    letter-spacing:.05em;
+  }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:22px 20px;
+    margin-bottom:14px;
+  }
+  .q-index{
+    font-family:'Zen Old Mincho', serif;
+    font-size:13px;
+    color:var(--accent);
+    margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  .q-text{
+    font-size:15.5px;
+    margin-bottom:16px;
+  }
+  .options{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+  }
+  .opt{
+    border:1px solid var(--line);
+    background:#fbfbfc;
+    border-radius:4px;
+    padding:10px 6px;
+    text-align:center;
+    font-size:12.5px;
+    color:var(--sub);
+    cursor:pointer;
+    transition:all .15s ease;
+    user-select:none;
+  }
+  .opt:hover{border-color:var(--accent);}
+  .opt.selected{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+    font-weight:500;
+  }
+
+  .submit-row{
+    margin-top:28px;
+    text-align:center;
+  }
+  button.primary{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    padding:14px 34px;
+    border-radius:4px;
+    font-size:15px;
+    letter-spacing:.05em;
+    cursor:pointer;
+  }
+  button.primary:disabled{
+    background:#b7bbc1;
+    cursor:not-allowed;
+  }
+  .progress-note{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--sub);
+    margin-top:10px;
+  }
+
+  /* result */
+  .result{
+    display:none;
+  }
+  .result.show{display:block;}
+  .result-hero{
+    text-align:center;
+    padding:36px 20px 30px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    margin-bottom:20px;
+  }
+  .result-pct{
+    font-family:'Zen Old Mincho', serif;
+    font-size:56px;
+    font-weight:700;
+    margin:6px 0 2px;
+  }
+  .result-caption{
+    color:var(--sub);
+    font-size:13px;
+  }
+  .needle-track{
+    position:relative;
+    height:14px;
+    border-radius:8px;
+    margin:22px 6px 8px;
+    background:linear-gradient(90deg, var(--white) 0%, #9a9fa6 50%, var(--black) 100%);
+    border:1px solid var(--line);
+  }
+  .needle{
+    position:absolute;
+    top:-6px;
+    width:2px;
+    height:26px;
+    background:var(--accent);
+  }
+  .needle::after{
+    content:'';
+    position:absolute;
+    top:-6px;
+    left:-4px;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:var(--accent);
+  }
+  .breakdown{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .bd-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:18px;
+  }
+  .bd-label{
+    font-size:12px;
+    color:var(--sub);
+    margin-bottom:6px;
+  }
+  .bd-value{
+    font-family:'Zen Old Mincho', serif;
+    font-size:26px;
+  }
+  .after-note{
+    background:var(--accent-soft);
+    border-radius:6px;
+    padding:20px;
+    font-size:14px;
+    color:#3b4657;
+  }
+  .after-note h2{
+    font-family:'Zen Old Mincho', serif;
+    font-size:16px;
+    margin:0 0 10px;
+  }
+  .after-note ul{
+    margin:10px 0 0;
+    padding-left:20px;
+  }
+  .restart{
+    display:block;
+    margin:24px auto 0;
+    background:none;
+    border:1px solid var(--line);
+    color:var(--sub);
+    padding:10px 22px;
+    border-radius:4px;
+    font-size:13px;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">SELF-AWARENESS TOOL / 診断ではありません</div>
+    <h1>傾向セルフチェック<br>― グレーメーター ―</h1>
+    <p class="lede">日常の中で感じやすい行動・感覚の傾向を、白から黒へのグラデーションになぞらえて可視化します。</p>
+    <div class="gauge-strip"></div>
+    <div class="gauge-labels"><span>white</span><span>gray zone</span><span>black</span></div>
+    <div class="notice">
+      <strong>これは医学的診断ではありません。</strong>ASD・ADHDなどの発達障害の診断には、生育歴の聴取や医師・専門機関による評価が必要です。このツールはあくまで自己理解のきっかけとしてご利用ください。結果が気になる場合は、後述の相談窓口をご検討ください。
+    </div>
+  </header>
+
+  <form id="quiz"></form>
+
+  <div class="submit-row">
+    <button class="primary" id="submitBtn" disabled>結果を見る</button>
+    <div class="progress-note" id="progressNote">0 / 24 問回答済み</div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-hero">
+      <div class="eyebrow">YOUR GRAY LEVEL</div>
+      <div class="result-pct" id="resultPct">--%</div>
+      <div class="result-caption" id="resultCaption">傾向の強さの目安</div>
+      <div class="needle-track"><div class="needle" id="needle" style="left:0%"></div></div>
+      <div class="gauge-labels"><span>40%</span><span>70%</span><span>100%</span></div>
+    </div>
+
+    <div class="breakdown">
+      <div class="bd-card">
+        <div class="bd-label">ASD傾向(こだわり・対人・感覚)</div>
+        <div class="bd-value" id="asdVal">--%</div>
+      </div>
+      <div class="bd-card">
+        <div class="bd-label">ADHD傾向(不注意・多動衝動)</div>
+        <div class="bd-value" id="adhdVal">--%</div>
+      </div>
+    </div>
+
+    <div class="after-note">
+      <h2>この結果について</h2>
+      <p>このスコアはチェックリストに基づく簡易的な目安であり、診断や医学的評価に代わるものではありません。得点が高い場合でも、それは「傾向が強く出ている」ことを示すのみで、発達障害であることを意味しません。逆に得点が低くても、困りごとがあれば相談する価値は十分にあります。</p>
+      <ul>
+        <li>気になる場合は、まず「発達障害者支援センター」への相談が一歩目としておすすめです。</li>
+        <li>お住まいの自治体の保健センターや、精神科・心療内科でも相談を受け付けています。</li>
+        <li>一度の結果に一喜一憂せず、日々の困りごとの記録と合わせて相談材料にしてください。</li>
+      </ul>
+    </div>
+
+    <button class="restart" id="restartBtn">もう一度チェックする</button>
+  </div>
+
+</div>
+
+<script>
+// 24問: ASD寄り12問 + ADHD寄り12問(順不同で混在)
+const questions = [
+  { text: "特定の物事の順番や配置が変わると、強い落ち着かなさを感じる。", type: "asd" },
+  { text: "気づくと大事な締め切りや約束を忘れてしまっていることがある。", type: "adhd" },
+  { text: "人の話の途中で、つい自分の話をかぶせてしまう。", type: "adhd" },
+  { text: "雑談で相手の意図や冗談を掴みそこねることがよくある。", type: "asd" },
+  { text: "特定の音・光・肌触りなどが気になって集中できなくなる。", type: "asd" },
+  { text: "長時間じっと座っているのが苦手で、体を動かしたくなる。", type: "adhd" },
+  { text: "やるべきことの優先順位がつけられず、何から手をつければいいか分からなくなることがある。", type: "adhd" },
+  { text: "人前では「普通」に振る舞おうと無意識に取り繕い、あとでどっと疲れが出ることがある。", type: "asd" },
+  { text: "興味のあることには驚くほど集中できるが、それ以外は続かない。", type: "adhd" },
+  { text: "会話中に相手の表情から感情を読み取るのが難しいと感じる。", type: "asd" },
+  { text: "持ち物や書類をどこに置いたか忘れ、よく探し物をする。", type: "adhd" },
+  { text: "決まった手順やルーティンが崩れると強いストレスを感じる。", type: "asd" },
+  { text: "気が乗らないタスクほど、ギリギリになるまで先延ばしにしてしまう。", type: "adhd" },
+  { text: "予定外の電話や来客など、不意の出来事に強い動揺を感じることがある。", type: "asd" },
+  { text: "衝動的に発言したり行動したりして、後から後悔することがある。", type: "adhd" },
+  { text: "複数のことを同時にこなすのが極端に苦手だと感じる。", type: "adhd" },
+  { text: "興味の対象が非常に狭く、深く没頭する傾向がある。", type: "asd" },
+  { text: "相手の立場に立って考えるのに、人より時間や労力がかかる。", type: "asd" },
+  { text: "頭の中だけで予定やタスクを管理しようとすると、把握しきれなくなる。", type: "adhd" },
+  { text: "人の顔や名前をなかなか覚えられず、何度か会ってようやく認識できることが多い。", type: "asd" },
+  { text: "静かに順番を待つ場面でそわそわしてしまう。", type: "adhd" },
+  { text: "急な予定変更にうまく対応できず動揺してしまう。", type: "asd" },
+  { text: "出発時間を逆算するのが苦手で、遅刻しがちだ。", type: "adhd" },
+  { text: "視界に物が多い場所では、目に入るものが気になって集中できなくなる。", type: "asd" },
+];
+
+const optionLabels = ["全くない", "たまに", "よくある", "いつも"];
+const answers = new Array(questions.length).fill(null);
+
+const form = document.getElementById('quiz');
+questions.forEach((q, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="q-index">Q${String(i+1).padStart(2,'0')}</div>
+    <div class="q-text">${q.text}</div>
+    <div class="options" data-qi="${i}">
+      ${optionLabels.map((label, v) => `<div class="opt" data-v="${v}">${label}</div>`).join('')}
+    </div>
+  `;
+  form.appendChild(card);
+});
+updateProgress();
+
+form.addEventListener('click', (e) => {
+  const opt = e.target.closest('.opt');
+  if (!opt) return;
+  const group = opt.parentElement;
+  const qi = parseInt(group.dataset.qi, 10);
+  const v = parseInt(opt.dataset.v, 10);
+  answers[qi] = v;
+  [...group.children].forEach(c => c.classList.remove('selected'));
+  opt.classList.add('selected');
+  updateProgress();
+});
+
+function updateProgress(){
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progressNote').textContent = `${answered} / ${questions.length} 問回答済み`;
+  document.getElementById('submitBtn').disabled = answered !== questions.length;
+}
+
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const maxPerQ = 3;
+  const asdQs = questions.map((q,i)=>({...q,i})).filter(q=>q.type==='asd');
+  const adhdQs = questions.map((q,i)=>({...q,i})).filter(q=>q.type==='adhd');
+  const asdRaw = asdQs.reduce((a,q)=>a+answers[q.i],0) / (asdQs.length*maxPerQ);
+  const adhdRaw = adhdQs.reduce((a,q)=>a+answers[q.i],0) / (adhdQs.length*maxPerQ);
+  const asdPct = Math.round(40 + asdRaw*60);
+  const adhdPct = Math.round(40 + adhdRaw*60);
+
+  // 総合スコアはASD/ADHD傾向のうち大きい方を採用する(平均すると互いに薄まってしまうため)
+  const displayPct = Math.max(asdPct, adhdPct);
+
+  document.getElementById('resultPct').textContent = displayPct + '%';
+  document.getElementById('asdVal').textContent = asdPct + '%';
+  document.getElementById('adhdVal').textContent = adhdPct + '%';
+
+  const needle = document.getElementById('needle');
+  const pos = (displayPct - 40) / 60 * 100; // 40-100を0-100に
+  needle.style.left = `calc(${pos}% - 1px)`;
+
+  let tier = '傾向はおおむね控えめな範囲です';
+  if (displayPct >= 80) tier = '複数の項目で強い傾向がみられます';
+  else if (displayPct >= 60) tier = 'いくつかの項目で傾向がみられます';
+
+  const dominant = asdPct === adhdPct ? ''
+    : (asdPct > adhdPct ? '（ASD傾向がより強く出ています）' : '（ADHD傾向がより強く出ています）');
+  document.getElementById('resultCaption').textContent = tier + dominant;
+
+  document.getElementById('result').classList.add('show');
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  answers.fill(null);
+  document.querySelectorAll('.opt.selected').forEach(o=>o.classList.remove('selected'));
+  updateProgress();
+  document.getElementById('result').classList.remove('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>
